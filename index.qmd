@@ -1,0 +1,60 @@
+---
+title: "Things to do in Winston-Salem"
+---
+```{r}
+#| echo: false
+#| output: false
+#| message: false
+#| warning: false
+#| label: setup
+#| include: false
+
+new_env <- new.env()
+source("_get_data.R", local = new_env)
+
+dat_raw <- new_env$dat_raw
+
+unique_categories <- unique(dat_raw$placedsc)
+
+add_kids <- function(x) {
+  status <- ifelse(is.na(x), "Unknown", x)
+  ifelse(
+    status == "Yes", fontawesome::fa("check", fill = "green"),
+    ifelse(
+      status == "No", fontawesome::fa("times", fill = "red"),
+      fontawesome::fa("question", fill = "gray")
+    )
+  )
+}
+```
+
+Winston-Salem is an amazing place to live and has a lot of things to offer.
+This is a non-exhaustive and highly opinionated list of things to do and resources available in the city and surrounding areas.
+See something that's missing? [Make a recommendation here](https://redcap.school.wakehealth.edu/surveys/?s=44R9DPPHRWFYN4LX).
+
+
+```{r}
+#| output: asis
+#| echo: false
+
+for (category in unique_categories) {
+  cat("## ",category, "\n")
+  d <- filter(dat_raw, placedsc == category)
+
+  for(i in seq_along(d$placenm)) {
+    cat("### [",d$placenm[i], "](", d$website[i], ")","\n")
+    cat("Kids: ", add_kids(d$kids[i]), " Pets:", add_kids(d$pets[i]),"\n\n")
+    cat(d$details[i], "\n")
+    cat("\n")
+  }
+  cat("\n")
+  
+
+}
+
+
+
+
+
+```
+
